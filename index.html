@@ -15,7 +15,7 @@
 /* ===================== 設定區（要改數字，改這裡就好） ===================== */
 var COMPANY = "合昌金箔";
 var BOARD = "olive-trading-co-bj8y";   // 看板代號：英文名稱＋4 碼隨機碼，全班共用資料庫時靠它分開
-var APP_VERSION = "1";
+var APP_VERSION = "2";
 var METRICS = [
   // higherIsBetter: true = 越高越好；false = 越低越好
   { id: "m1", name: "每天業績", unit: "元", target: 600000,    red: 100000,    higherIsBetter: true },
@@ -51,6 +51,7 @@ var METRICS = [
   .card{background:var(--card);border-radius:18px;padding:16px 16px 12px;margin-bottom:14px;
         box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:10px solid #ccc}
   .card.green{border-left-color:var(--green)} .card.yellow{border-left-color:var(--yellow)} .card.red{border-left-color:var(--red)}
+  .card.red{background:#fde8e8}
   .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .name{font-size:19px;font-weight:800}
   .lamp{font-size:15px;font-weight:800;padding:5px 12px;border-radius:999px;color:#fff;white-space:nowrap}
@@ -317,7 +318,7 @@ var METRICS = [
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]; }); }
 
   function renderBoard(){
-    var reds = 0, html = "";
+    var reds = 0, html = "", redHtml = "";
     METRICS.forEach(function(m, idx){
       var pts = series(m, idx);
       var t = pts[pts.length - 1], y = pts[pts.length - 2];
@@ -328,7 +329,7 @@ var METRICS = [
       var arrow = diff > 0 ? "▲" : (diff < 0 ? "▼" : "＝");
       var who = t.real ? ('<b>' + esc(t.who || "（未填名字）") + '</b> ' + hm(t.at) + ' 回報')
                        : '<span class="note">今天還沒有人回報（顯示範例數字）</span>';
-      html +=
+      var one =
         '<div class="card ' + c + '" data-metric="' + m.id + '" data-lamp="' + c + '">' +
           '<div class="row"><div class="name">' + esc(m.name) + '</div><div class="lamp ' + c + '">' + LAMP_TXT[c] + '</div></div>' +
           '<div class="val">' + fmt(t.v) + '<small>' + esc(m.unit) + '</small></div>' +
@@ -339,8 +340,9 @@ var METRICS = [
           spark(m, pts) +
           '<div class="legend"><span><i style="border-color:#16a34a"></i>目標線</span><span><i style="border-color:#dc2626"></i>紅燈線</span><span>● 深色＝有人回報，淺色＝範例</span></div>' +
         '</div>';
+      if (c === "red") redHtml += one; else html += one;   // 紅燈卡片排最上面
     });
-    $("cards").innerHTML = html;
+    $("cards").innerHTML = redHtml + html;
     $("summary").textContent = reds ? ("今天有 " + reds + " 個紅燈 🔴") : "今天有 0 個紅燈 🟢";
     $("updated").textContent = "更新 " + pad(new Date().getHours()) + ":" + pad(new Date().getMinutes()) + ":" + pad(new Date().getSeconds());
   }
