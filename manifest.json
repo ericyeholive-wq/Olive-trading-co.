@@ -1,0 +1,11 @@
+{
+  "name": "合昌金箔 經營看板",
+  "short_name": "合昌看板",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f4f8",
+  "theme_color": "#0b2a5b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
